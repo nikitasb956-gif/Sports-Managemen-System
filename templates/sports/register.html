@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Player Registration | Sports Management System{% endblock %}
+
+{% block content_layout %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card card-custom p-4 shadow-lg border-top border-4 border-warning">
+                <div class="text-center mb-4">
+                    <div class="stat-icon stat-icon-amber mx-auto mb-2">
+                        <i class="bi bi-person-plus-fill fs-2"></i>
+                    </div>
+                    <h3 class="fw-bold">Student Athlete Registration</h3>
+                    <p class="text-muted small">Register as a player to enroll in college teams, training sessions, and competitions.</p>
+                </div>
+
+                {% include 'messages.html' %}
+
+                {% if form.errors %}
+                <div class="alert alert-danger">
+                    <strong>Please check the following errors:</strong>
+                    <ul class="mb-0 mt-1 small">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <li>{{ field|title }}: {{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">1. Account Credentials</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label" for="id_username">Username *</label>
+                            {{ form.username }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="id_email">Email Address *</label>
+                            {{ form.email }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="id_first_name">First Name *</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="id_last_name">Last Name *</label>
+                            {{ form.last_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="id_password">Password *</label>
+                            {{ form.password }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="id_confirm_password">Confirm Password *</label>
+                            {{ form.confirm_password }}
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">2. Personal & Athletic Details</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label" for="id_gender">Gender</label>
+                            {{ form.gender }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="id_date_of_birth">Date of Birth</label>
+                            {{ form.date_of_birth }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="id_blood_group">Blood Group</label>
+                            {{ form.blood_group }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="id_phone">Phone Number</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="id_emergency_contact">Emergency Contact Phone</label>
+                            {{ form.emergency_contact }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="id_specialization_or_position">Sports Specialization / Preferred Position</label>
+                            {{ form.specialization_or_position }}
+                            <div class="form-text">e.g. Fast Bowler, Football Striker, Basketball Point Guard, Badminton Singles</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="id_address">Current Residential / Hostel Address</label>
+                            {{ form.address }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="id_profile_pic">Profile Picture (Optional)</label>
+                            {{ form.profile_pic }}
+                        </div>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-warning btn-lg fw-bold text-dark shadow-sm">
+                            <i class="bi bi-check-circle-fill me-2"></i> Complete Player Registration
+                        </button>
+                    </div>
+                </form>
+
+                <div class="text-center mt-3 pt-3 border-top">
+                    <p class="text-muted small mb-0">Already registered? 
+                        <a href="{% url 'login' %}" class="fw-bold text-primary text-decoration-none">Login to your account</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

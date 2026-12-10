@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Training Schedules | Sports Management System{% endblock %}
+
+{% block dashboard_content %}
+<div class="page-header-banner d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 px-3 py-1 rounded-pill mb-2">
+            Practice Operations
+        </span>
+        <h2 class="fw-bold text-white mb-1">Training Schedules & Drills</h2>
+        <p class="text-light opacity-75 small mb-0">View, organize, and track practice sessions across sports facilities.</p>
+    </div>
+    {% if is_coach or is_app_admin %}
+    <a href="{% url 'schedule_create' %}" class="btn btn-electric px-4 py-2">
+        <i class="bi bi-calendar-plus me-1"></i> New Training Session
+    </a>
+    {% endif %}
+</div>
+
+<!-- Filters -->
+<div class="card card-custom p-3 mb-4">
+    <form method="GET" class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <select name="team" class="form-select">
+                <option value="">All Teams & Squads</option>
+                {% for t in teams %}
+                    <option value="{{ t.id }}" {% if selected_team == t.id|stringformat:"s" %}selected{% endif %}>{{ t.name }} ({{ t.sport.name }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-5">
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                <option value="SCHEDULED" {% if selected_status == 'SCHEDULED' %}selected{% endif %}>Scheduled</option>
+                <option value="COMPLETED" {% if selected_status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                <option value="CANCELLED" {% if selected_status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-electric w-100">Filter</button>
+            {% if selected_team or selected_status %}
+                <a href="{% url 'schedules_list' %}" class="btn btn-outline-secondary" title="Clear Filters"><i class="bi bi-x-lg"></i></a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- Schedule Table -->
+<div class="card card-custom">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Session Title</th>
+                    <th>Team</th>
+                    <th>Venue / Ground</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sch in schedules %}
+                <tr>
+                    <td>
+                        <div class="fw-bold text-primary">{{ sch.date|date:"D, M d, Y" }}</div>
+                        <span class="small text-muted">{{ sch.start_time|time:"H:i" }} &ndash; {{ sch.end_time|time:"H:i" }}</span>
+                    </td>
+                    <td>
+                        <strong class="d-block text-dark">{{ sch.title }}</strong>
+                        <span class="small text-muted">{{ sch.description|truncatewords:10 }}</span>
+                    </td>
+                    <td><span class="badge bg-primary bg-opacity-10 text-primary">{{ sch.team.name }}</span></td>
+                    <td class="small"><i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ sch.venue_or_ground }}</td>
+                    <td>
+                        <span class="badge-soft {% if sch.status == 'COMPLETED' %}badge-completed{% elif sch.status == 'SCHEDULED' %}badge-scheduled{% else %}badge-cancelled{% endif %}">
+                            {{ sch.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            {% if is_coach or is_app_admin %}
+                            <a href="{% url 'mark_attendance' sch.pk %}" class="btn btn-outline-success btn-sm" title="Mark Attendance">
+                                <i class="bi bi-clipboard-check me-1"></i> Attendance
+                            </a>
+                            <a href="{% url 'schedule_update' sch.pk %}" class="btn btn-icon btn-outline-primary" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'schedule_delete' sch.pk %}" class="btn btn-icon btn-outline-danger" title="Delete" data-confirm-delete data-item-name="{{ sch.title }}">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                            {% else %}
+                            <span class="badge bg-light text-muted border">View Only</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-5">No training sessions found matching criteria.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

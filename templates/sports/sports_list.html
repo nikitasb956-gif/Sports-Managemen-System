@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Sports Categories | Sports Management System{% endblock %}
+
+{% block dashboard_content %}
+<div class="page-header-banner d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 px-3 py-1 rounded-pill mb-2">
+            Sports Directory
+        </span>
+        <h2 class="fw-bold text-white mb-1">Sports Categories</h2>
+        <p class="text-light opacity-75 small mb-0">Manage indoor and outdoor sports disciplines, squad capacities, and rules.</p>
+    </div>
+    {% if is_app_admin %}
+    <a href="{% url 'sport_create' %}" class="btn btn-electric px-4 py-2">
+        <i class="bi bi-plus-circle me-1"></i> Add New Sport
+    </a>
+    {% endif %}
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="card card-custom p-3 mb-4">
+    <form method="GET" class="row g-2 align-items-center">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" class="form-control" placeholder="Search sports by name or description..." value="{{ query }}">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <select name="category" class="form-select">
+                <option value="">All Categories (Indoor & Outdoor)</option>
+                <option value="OUTDOOR" {% if category == 'OUTDOOR' %}selected{% endif %}>Outdoor Sports</option>
+                <option value="INDOOR" {% if category == 'INDOOR' %}selected{% endif %}>Indoor Sports</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-electric w-100">Filter</button>
+            {% if query or category %}
+                <a href="{% url 'sports_list' %}" class="btn btn-outline-secondary" title="Clear Filters"><i class="bi bi-x-lg"></i></a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- Sports Image Cards Grid -->
+<div class="row g-4">
+    {% for sport in sports %}
+    <div class="col-md-6 col-lg-4">
+        <div class="sport-img-card h-100 d-flex flex-column">
+            <div class="sport-card-media">
+                {% with sname=sport.name|lower %}
+                    {% if 'cricket' in sname %}
+                        <img src="https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=900&q=80" alt="{{ sport.name }}" onerror="this.style.display='none'">
+                    {% elif 'football' in sname or 'soccer' in sname %}
+                        <img src="https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=80" alt="{{ sport.name }}" onerror="this.style.display='none'">
+                    {% elif 'basket' in sname %}
+                        <img src="https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=900&q=80" alt="{{ sport.name }}" onerror="this.style.display='none'">
+                    {% elif 'badminton' in sname or 'tennis' in sname %}
+                        <img src="https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=900&q=80" alt="{{ sport.name }}" onerror="this.style.display='none'">
+                    {% elif 'athlet' in sname or 'track' in sname %}
+                        <img src="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=900&q=80" alt="{{ sport.name }}" onerror="this.style.display='none'">
+                    {% else %}
+                        <img src="https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=900&q=80" alt="{{ sport.name }}" onerror="this.style.display='none'">
+                    {% endif %}
+                {% endwith %}
+                <div class="sport-card-overlay">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge {% if sport.category_type == 'INDOOR' %}bg-info text-dark{% else %}bg-primary{% endif %} px-3 py-2 rounded-pill">
+                            {{ sport.get_category_type_display }}
+                        </span>
+                        <span class="badge {% if sport.is_active %}bg-success{% else %}bg-secondary{% endif %} px-2 py-1">
+                            {% if sport.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </div>
+                    <h4 class="text-white fw-bold mb-0">{{ sport.name }}</h4>
+                </div>
+            </div>
+
+            <div class="p-4 d-flex flex-column flex-grow-1">
+                <p class="text-muted small mb-3">{{ sport.description|default:"No description provided." }}</p>
+                <div class="small mb-3 text-dark fw-semibold">
+                    <i class="bi bi-people text-primary me-1"></i> Squad Limit: {{ sport.max_team_members }} Players
+                </div>
+
+                <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                    <a href="{% url 'teams_list' %}?sport={{ sport.id }}" class="btn btn-outline-primary btn-sm px-3">
+                        <i class="bi bi-eye me-1"></i> View Teams
+                    </a>
+                    {% if is_app_admin %}
+                    <div class="d-flex gap-1">
+                        <a href="{% url 'sport_update' sport.pk %}" class="btn btn-icon btn-outline-primary" title="Edit Sport">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a href="{% url 'sport_delete' sport.pk %}" class="btn btn-icon btn-outline-danger" title="Delete Sport" data-confirm-delete data-item-name="{{ sport.name }}">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card card-custom p-5 text-center text-muted">
+            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+            <p class="mb-0">No sports found matching your criteria.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

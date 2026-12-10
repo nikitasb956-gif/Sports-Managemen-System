@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Player Performance Reports | Sports Management System{% endblock %}
+
+{% block dashboard_content %}
+<div class="page-header-banner d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 px-3 py-1 rounded-pill mb-2">
+            Performance Metrics
+        </span>
+        <h2 class="fw-bold text-white mb-1">Player Performance & Evaluations</h2>
+        <p class="text-light opacity-75 small mb-0">Multi-factor athlete assessments across fitness, technical skill, and tactical sense.</p>
+    </div>
+    {% if is_coach or is_app_admin %}
+    <a href="{% url 'performance_create' %}" class="btn btn-electric px-4 py-2">
+        <i class="bi bi-star-fill me-1"></i> New Evaluation
+    </a>
+    {% endif %}
+</div>
+
+<!-- Average Metric & Search Banner -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card p-3 h-100">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold text-uppercase">Athlete Average</span>
+                    <h3 class="fw-bold mb-0 mt-1 text-primary kpi-value">{{ avg_score }} <span class="fs-6 text-muted">/ 10</span></h3>
+                </div>
+                <div class="stat-icon stat-icon-amber"><i class="bi bi-award-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card card-custom p-3 h-100 d-flex justify-content-center">
+            <form method="GET" class="row g-2 align-items-center">
+                <div class="col-md-9">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" name="q" class="form-control" placeholder="Search evaluation by player name..." value="{{ query }}">
+                    </div>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-electric w-100">Search</button>
+                    {% if query %}
+                        <a href="{% url 'performance_list' %}" class="btn btn-outline-secondary" title="Clear"><i class="bi bi-x-lg"></i></a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Performance Table -->
+<div class="card card-custom">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Player</th>
+                    <th>Assessment Date</th>
+                    <th>Fitness</th>
+                    <th>Skill</th>
+                    <th>Tactical</th>
+                    <th>Overall</th>
+                    <th>Coach Feedback</th>
+                    {% if is_coach or is_app_admin %}
+                    <th class="text-end">Actions</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for perf in performances %}
+                <tr>
+                    <td>
+                        <strong class="text-dark">{{ perf.player.user.get_full_name|default:perf.player.user.username }}</strong>
+                        <div class="small text-muted">{{ perf.player.specialization_or_position|default:"Player" }}</div>
+                    </td>
+                    <td class="small">{{ perf.assessment_date|date:"M d, Y" }}</td>
+                    <td class="fw-semibold">{{ perf.fitness_score }}/10</td>
+                    <td class="fw-semibold">{{ perf.skill_score }}/10</td>
+                    <td class="fw-semibold">{{ perf.tactical_score }}/10</td>
+                    <td>
+                        <span class="rating-pill {% if perf.overall_rating >= 8.5 %}rating-high{% elif perf.overall_rating >= 7.0 %}rating-mid{% else %}rating-low{% endif %}">
+                            <i class="bi bi-star-fill"></i> {{ perf.overall_rating }}
+                        </span>
+                    </td>
+                    <td class="small text-muted" style="max-width: 260px;">
+                        {{ perf.feedback|default:perf.strengths|truncatewords:12|default:"No feedback notes." }}
+                    </td>
+                    {% if is_coach or is_app_admin %}
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a href="{% url 'performance_update' perf.pk %}" class="btn btn-icon btn-outline-primary" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'performance_delete' perf.pk %}" class="btn btn-icon btn-outline-danger" title="Delete" data-confirm-delete data-item-name="Evaluation for {{ perf.player.user.get_full_name|default:perf.player.user.username }}">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-5">No performance evaluations recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

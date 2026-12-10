@@ -1,0 +1,115 @@
+<aside class="dashboard-sidebar">
+    <!-- User Identity Card -->
+    <div class="sidebar-profile-card d-flex align-items-center gap-3">
+        <div class="sidebar-avatar">
+            {% if current_profile and current_profile.profile_pic %}
+                <img src="{{ current_profile.profile_pic.url }}" alt="{{ user.username }}">
+            {% else %}
+                {{ user.first_name|default:user.username|slice:":1"|upper }}
+            {% endif %}
+        </div>
+        <div class="overflow-hidden">
+            <h6 class="text-white fw-bold mb-1 text-truncate">{{ user.get_full_name|default:user.username }}</h6>
+            <span class="badge bg-primary bg-opacity-75 text-uppercase" style="font-size: 0.68rem; letter-spacing: 0.5px;">
+                {{ current_profile.get_role_display|default:"Administrator" }}
+            </span>
+        </div>
+    </div>
+
+    <ul class="nav flex-column flex-grow-1">
+        {% if is_app_admin %}
+            <li class="sidebar-heading">Administration</li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'admin_dashboard' %}"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'players_list' %}"><i class="bi bi-person-lines-fill"></i> Manage Players</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'coaches_list' %}"><i class="bi bi-person-badge-fill"></i> Manage Coaches</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'sports_list' %}"><i class="bi bi-dribbble"></i> Manage Sports</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'teams_list' %}"><i class="bi bi-people-fill"></i> Manage Teams</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'events_list' %}"><i class="bi bi-calendar-event-fill"></i> Manage Events</a>
+            </li>
+
+            <li class="sidebar-heading">Operations & Analytics</li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'schedules_list' %}"><i class="bi bi-calendar3"></i> Training Schedules</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'attendance_list' %}"><i class="bi bi-clipboard-check-fill"></i> Attendance</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'performance_list' %}"><i class="bi bi-bar-chart-line-fill"></i> Performance</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'reports_view' %}"><i class="bi bi-pie-chart-fill"></i> Reports</a>
+            </li>
+
+        {% elif is_coach %}
+            <li class="sidebar-heading">Coach Workspace</li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'coach_dashboard' %}"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'teams_list' %}"><i class="bi bi-people-fill"></i> Teams & Players</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'sports_list' %}"><i class="bi bi-dribbble"></i> Sports Info</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'schedules_list' %}"><i class="bi bi-calendar-plus-fill"></i> Training Schedules</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'attendance_list' %}"><i class="bi bi-clipboard-check-fill"></i> Mark Attendance</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'performance_list' %}"><i class="bi bi-award-fill"></i> Player Performance</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'events_list' %}"><i class="bi bi-calendar-event-fill"></i> Sports Events</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'reports_view' %}"><i class="bi bi-pie-chart-fill"></i> Reports</a>
+            </li>
+
+        {% else %}
+            <li class="sidebar-heading">Athlete Workspace</li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'player_dashboard' %}"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'profile_view' %}"><i class="bi bi-person-circle"></i> My Profile</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'teams_list' %}"><i class="bi bi-people-fill"></i> Teams & Squads</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'sports_list' %}"><i class="bi bi-dribbble"></i> Sports</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'schedules_list' %}"><i class="bi bi-calendar3"></i> Training Schedules</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'events_list' %}"><i class="bi bi-calendar-event-fill"></i> Upcoming Events</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'performance_list' %}"><i class="bi bi-star-fill"></i> Performance</a>
+            </li>
+        {% endif %}
+
+        <li class="sidebar-heading">Account</li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'profile_view' %}"><i class="bi bi-gear-fill"></i> Profile Settings</a>
+        </li>
+        <li class="nav-item mt-2">
+            <a class="nav-link text-danger bg-danger bg-opacity-10" href="{% url 'logout' %}"><i class="bi bi-box-arrow-left text-danger"></i> Logout</a>
+        </li>
+    </ul>
+</aside>

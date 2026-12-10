@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} | Sports Management System{% endblock %}
+
+{% block dashboard_content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card card-custom shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center bg-dark text-white py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-dribbble text-info me-2"></i>{{ title }}</h5>
+                <a href="{% url 'sports_list' %}" class="btn btn-glass btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Sports
+                </a>
+            </div>
+            <div class="p-4 p-md-5">
+                <form method="POST" data-loading-form>
+                    {% csrf_token %}
+                    {% if form.errors %}
+                    <div class="alert alert-danger rounded-3 small">Please check the fields below and try again.</div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label" for="id_name">Sport Name *</label>
+                            {{ form.name }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="id_category_type">Category *</label>
+                            {{ form.category_type }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="id_max_team_members">Max Squad Size</label>
+                            {{ form.max_team_members }}
+                        </div>
+                        <div class="col-md-6 d-flex align-items-center pt-md-4">
+                            <div class="form-check form-switch">
+                                {{ form.is_active }}
+                                <label class="form-check-label fw-semibold ms-1" for="id_is_active">Active Sport</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="id_description">Sport Description</label>
+                            {{ form.description }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="id_rules">Rules & Guidelines</label>
+                            {{ form.rules }}
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                        <a href="{% url 'sports_list' %}" class="btn btn-light px-4">Cancel</a>
+                        <button type="submit" class="btn btn-electric px-4" data-loading-text="Saving...">
+                            <i class="bi bi-check-lg me-1"></i> Save Sport
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

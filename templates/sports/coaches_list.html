@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Coaches Management | Sports Management System{% endblock %}
+
+{% block dashboard_content %}
+<div class="page-header-banner d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 px-3 py-1 rounded-pill mb-2">
+            Coaching Faculty
+        </span>
+        <h2 class="fw-bold text-white mb-1">Manage Coaches</h2>
+        <p class="text-light opacity-75 small mb-0">Certified faculty coaches, sports specializations, and assigned college squads.</p>
+    </div>
+    {% if is_app_admin %}
+    <a href="{% url 'coach_create' %}" class="btn btn-electric px-4 py-2">
+        <i class="bi bi-person-plus-fill me-1"></i> Add New Coach
+    </a>
+    {% endif %}
+</div>
+
+<!-- Coaches Grid -->
+<div class="row g-4">
+    {% for coach in coaches %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card stat-card h-100 p-4 d-flex flex-column">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="avatar-circle" style="width: 52px; height: 52px; font-size: 1.2rem; border-radius: 14px;">
+                    {% if coach.profile_pic %}
+                        <img src="{{ coach.profile_pic.url }}" alt="{{ coach.user.username }}">
+                    {% else %}
+                        {{ coach.user.first_name|default:coach.user.username|slice:":1"|upper }}
+                    {% endif %}
+                </div>
+                <div class="overflow-hidden">
+                    <h5 class="fw-bold mb-1 text-dark text-truncate">{{ coach.user.get_full_name|default:coach.user.username }}</h5>
+                    <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-2 py-1 small">
+                        {{ coach.specialization_or_position|default:"Sports Coach" }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="small text-muted mb-3">
+                <div class="mb-1"><i class="bi bi-envelope me-2 text-primary"></i>{{ coach.user.email }}</div>
+                {% if coach.phone %}
+                    <div><i class="bi bi-telephone me-2 text-primary"></i>{{ coach.phone }}</div>
+                {% endif %}
+            </div>
+
+            <div class="p-3 bg-light rounded-3 border mb-3 small">
+                <span class="text-muted fw-semibold d-block mb-2">Managed Squads</span>
+                {% for team in coach.coached_teams.all %}
+                    <a href="{% url 'team_detail' team.pk %}" class="badge bg-primary text-decoration-none me-1 mb-1">{{ team.name }}</a>
+                {% empty %}
+                    <span class="text-muted fst-italic">No squads currently assigned.</span>
+                {% endfor %}
+            </div>
+
+            {% if is_app_admin %}
+            <div class="mt-auto pt-3 border-top d-flex justify-content-end gap-2">
+                <a href="{% url 'coach_update' coach.pk %}" class="btn btn-outline-primary btn-sm px-3">
+                    <i class="bi bi-pencil me-1"></i> Edit
+                </a>
+                <a href="{% url 'coach_delete' coach.pk %}" class="btn btn-outline-danger btn-sm px-3" data-confirm-delete data-item-name="{{ coach.user.get_full_name|default:coach.user.username }}">
+                    <i class="bi bi-trash me-1"></i> Delete
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card card-custom p-5 text-center text-muted">
+            <i class="bi bi-person-badge fs-1 d-block mb-2"></i>
+            <p class="mb-0">No coaches registered yet.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

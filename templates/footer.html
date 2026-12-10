@@ -1,0 +1,47 @@
+<footer class="site-footer py-5 mt-auto">
+    <div class="container">
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-5">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="brand-mark">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+                            <polyline points="8.5 12 11 14.5 15.5 9.5"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <span class="brand-title d-block">Sports Management System</span>
+                        <span class="brand-subtitle">Athletic Operations Platform</span>
+                    </div>
+                </div>
+                <p class="small text-secondary mb-0" style="max-width: 380px;">
+                    A unified collegiate sports-tech platform built to streamline team rosters, training schedules, session attendance, tournaments, and athlete performance analytics.
+                </p>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <h6 class="text-white fw-bold mb-3 small text-uppercase letter-spacing-1">Navigation</h6>
+                <ul class="list-unstyled small d-grid gap-2 mb-0">
+                    <li><a href="{% url 'home' %}"><i class="bi bi-chevron-right me-1 small text-info"></i>Home</a></li>
+                    <li><a href="{% url 'about' %}"><i class="bi bi-chevron-right me-1 small text-info"></i>About Department</a></li>
+                    <li><a href="{% url 'sports_list' %}"><i class="bi bi-chevron-right me-1 small text-info"></i>Sports Categories</a></li>
+                    <li><a href="{% url 'events_list' %}"><i class="bi bi-chevron-right me-1 small text-info"></i>Events & Tournaments</a></li>
+                </ul>
+            </div>
+
+            <div class="col-6 col-lg-4">
+                <h6 class="text-white fw-bold mb-3 small text-uppercase">Portals & Support</h6>
+                <ul class="list-unstyled small d-grid gap-2 mb-0">
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'dashboard_redirect' %}"><i class="bi bi-speedometer2 me-2 text-info"></i>Go to Dashboard</a></li>
+                        <li><a href="{% url 'profile_view' %}"><i class="bi bi-person-circle me-2 text-info"></i>Profile Settings</a></li>
+                    {% else %}
+                        <li><a href="{% url 'login' %}"><i class="bi bi-shield-lock me-2 text-info"></i>Admin / Coach / Player Login</a></li>
+                    {% endif %}
+                    <li class="text-secondary"><i class="bi bi-geo-alt me-2 text-info"></i>College Central Sports Arena</li>
+                    <li class="text-secondary"><i class="bi bi-envelope me-2 text-info"></i>sports.desk@college.edu</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</footer>

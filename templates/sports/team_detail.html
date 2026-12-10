@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ team.name }} Roster | Sports Management System{% endblock %}
+
+{% block dashboard_content %}
+<div class="page-header-banner d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2 small">
+                <li class="breadcrumb-item"><a href="{% url 'teams_list' %}" class="text-info text-decoration-none">Teams</a></li>
+                <li class="breadcrumb-item active text-light opacity-75">{{ team.name }}</li>
+            </ol>
+        </nav>
+        <h2 class="fw-bold text-white mb-1">{{ team.name }}</h2>
+        <p class="text-light opacity-75 small mb-0">
+            <span class="badge bg-primary me-2">{{ team.sport.name }}</span>
+            Head Coach: <strong class="text-white">{{ team.coach.user.get_full_name|default:team.coach.user.username|default:"Unassigned" }}</strong>
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        {% if is_coach or is_app_admin %}
+            <button class="btn btn-electric btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#addMemberModal">
+                <i class="bi bi-person-plus-fill me-1"></i> Add Player to Team
+            </button>
+        {% endif %}
+        {% if is_app_admin %}
+            <a href="{% url 'team_update' team.pk %}" class="btn btn-glass btn-sm px-3 py-2">
+                <i class="bi bi-pencil me-1"></i> Edit Team
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Team Roster Table -->
+    <div class="col-lg-8">
+        <div class="card card-custom h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-bold"><i class="bi bi-person-lines-fill text-primary me-2"></i>Official Squad Roster ({{ memberships.count }} Players)</span>
+                <input type="text" class="form-control form-control-sm" style="width: 190px;" placeholder="Filter roster..." data-table-filter="#teamRosterTable">
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="teamRosterTable">
+                    <thead>
+                        <tr>
+                            <th>Jersey #</th>
+                            <th>Player Name</th>
+                            <th>Position</th>
+                            <th>Status</th>
+                            {% if is_coach or is_app_admin %}
+                            <th class="text-end">Action</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in memberships %}
+                        <tr>
+                            <td>
+                                {% if m.jersey_number %}
+                                    <span class="badge bg-dark fs-6">#{{ m.jersey_number }}</span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="avatar-circle" style="width: 36px; height: 36px; font-size: 0.9rem;">
+                                        {% if m.player.profile_pic %}
+                                            <img src="{{ m.player.profile_pic.url }}" alt="{{ m.player.user.username }}">
+                                        {% else %}
+                                            {{ m.player.user.first_name|default:m.player.user.username|slice:":1"|upper }}
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <strong>{{ m.player.user.get_full_name|default:m.player.user.username }}</strong>
+                                        {% if m.is_captain %}
+                                            <span class="badge bg-warning text-dark ms-1"><i class="bi bi-star-fill"></i> Captain</span>
+                                        {% endif %}
+                                        <div class="small text-muted">{{ m.player.phone|default:"" }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">{{ m.position|default:"Athlete" }}</span></td>
+                            <td><span class="badge-soft badge-present">Active Member</span></td>
+                            {% if is_coach or is_app_admin %}
+                            <td class="text-end">
+                                <button type="button" class="btn btn-icon btn-outline-danger" title="Remove Player"
+                                    data-confirm-delete
+                                    data-delete-method="POST"
+                                    data-delete-url="{% url 'team_remove_member' team.pk m.pk %}"
+                                    data-item-name="{{ m.player.user.get_full_name|default:m.player.user.username }} from {{ team.name }}">
+                                    <i class="bi bi-person-dash"></i>
+                                </button>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% empty %}
+                        <tr class="empty-row">
+                            <td colspan="5" class="text-center text-muted py-4">No players currently assigned to this team.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Info & Sessions -->
+    <div class="col-lg-4 d-grid gap-4 align-content-start">
+        <div class="card card-custom">
+            <div class="card-header">
+                <span class="fw-bold"><i class="bi bi-info-circle text-primary me-2"></i>Team Overview</span>
+            </div>
+            <div class="p-4 small">
+                <p class="text-muted mb-3">{{ team.description|default:"Active collegiate sports squad." }}</p>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">Sport Category</span>
+                    <strong>{{ team.sport.get_category_type_display }}</strong>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">Max Standard Squad</span>
+                    <strong>{{ team.sport.max_team_members }} Players</strong>
+                </div>
+                <div class="d-flex justify-content-between pt-2">
+                    <span class="text-muted">Formed On</span>
+                    <strong>{{ team.created_at|date:"M d, Y" }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-custom">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-bold"><i class="bi bi-stopwatch text-success me-2"></i>Practice Sessions</span>
+                <a href="{% url 'schedules_list' %}?team={{ team.id }}" class="small text-primary text-decoration-none">All &rarr;</a>
+            </div>
+            <div class="p-3 d-grid gap-2">
+                {% for sch in schedules %}
+                <div class="p-3 rounded-3 bg-light border small">
+                    <div class="d-flex justify-content-between fw-bold mb-1">
+                        <span>{{ sch.title }}</span>
+                        <span class="badge-soft {% if sch.status == 'COMPLETED' %}badge-completed{% else %}badge-scheduled{% endif %}">{{ sch.get_status_display }}</span>
+                    </div>
+                    <div class="text-muted">{{ sch.date|date:"M d, Y" }} &bull; {{ sch.start_time|time:"H:i" }}</div>
+                </div>
+                {% empty %}
+                <p class="text-muted small text-center py-2 mb-0">No practice sessions found for this team.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Member Modal -->
+{% if is_coach or is_app_admin %}
+<div class="modal fade" id="addMemberModal" tabindex="-1" aria-labelledby="addMemberModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <form method="POST" action="{% url 'team_add_member' team.pk %}" data-loading-form>
+                {% csrf_token %}
+                <div class="modal-header bg-dark text-white px-4 py-3">
+                    <h5 class="modal-title fw-bold" id="addMemberModalLabel"><i class="bi bi-person-plus me-2 text-info"></i>Add Player to {{ team.name }}</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label" for="selectPlayer">Select Player *</label>
+                        <select name="player_id" id="selectPlayer" class="form-select" required>
+                            <option value="">-- Choose registered player --</option>
+                            {% for p in available_players %}
+                                <option value="{{ p.id }}">{{ p.user.get_full_name|default:p.user.username }} ({{ p.specialization_or_position|default:"Player" }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label" for="jerseyNum">Jersey Number</label>
+                            <input type="number" name="jersey_number" id="jerseyNum" class="form-control" placeholder="e.g. 10">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="playerPos">Playing Position</label>
+                            <input type="text" name="position" id="playerPos" class="form-control" placeholder="e.g. Striker">
+                        </div>
+                    </div>
+
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" name="is_captain" id="isCaptainCheck">
+                        <label class="form-check-label fw-semibold" for="isCaptainCheck">
+                            Designate as Team Captain
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 px-4 pb-4">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-electric px-4" data-loading-text="Enrolling...">Enroll Player</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

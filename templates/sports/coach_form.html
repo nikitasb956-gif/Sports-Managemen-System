@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} | Sports Management System{% endblock %}
+
+{% block dashboard_content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card card-custom shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center bg-dark text-white py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-person-badge-fill text-info me-2"></i>{{ title }}</h5>
+                <a href="{% url 'coaches_list' %}" class="btn btn-glass btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Coaches
+                </a>
+            </div>
+            <div class="p-4 p-md-5">
+                <form method="POST" enctype="multipart/form-data" data-loading-form>
+                    {% csrf_token %}
+
+                    <h6 class="fw-bold text-primary text-uppercase small mb-3">1. Account Credentials</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label" for="id_username">Username *</label>
+                            {{ form.username }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="id_email">Email *</label>
+                            {{ form.email }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="id_first_name">First Name *</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="id_last_name">Last Name *</label>
+                            {{ form.last_name }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="id_password">Password</label>
+                            <div class="input-group">
+                                {{ form.password }}
+                                <button class="btn btn-outline-secondary" type="button" data-toggle-password="id_password" aria-label="Show password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-text">Leave blank to keep existing password when updating. Default for new coaches: <code>coach123</code></div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-primary text-uppercase small mb-3 pt-3 border-top">2. Professional & Contact Details</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label" for="id_gender">Gender</label>
+                            {{ form.gender }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="id_date_of_birth">Date of Birth</label>
+                            {{ form.date_of_birth }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="id_phone">Phone Number</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="id_specialization_or_position">Coaching Certification / Specialization</label>
+                            {{ form.specialization_or_position }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="id_address">Residential Address / Staff Quarters</label>
+                            {{ form.address }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="id_profile_pic">Profile Picture</label>
+                            {{ form.profile_pic }}
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                        <a href="{% url 'coaches_list' %}" class="btn btn-light px-4">Cancel</a>
+                        <button type="submit" class="btn btn-electric px-4" data-loading-text="Saving...">
+                            <i class="bi bi-save me-1"></i> Save Coach Record
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

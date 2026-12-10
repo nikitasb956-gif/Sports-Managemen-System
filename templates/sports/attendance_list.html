@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance Management | Sports Management System{% endblock %}
+
+{% block dashboard_content %}
+<div class="page-header-banner d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 px-3 py-1 rounded-pill mb-2">
+            Attendance Engine
+        </span>
+        <h2 class="fw-bold text-white mb-1">Attendance Tracking</h2>
+        <p class="text-light opacity-75 small mb-0">Record and review daily player presence for scheduled team practices.</p>
+    </div>
+    <a href="{% url 'schedules_list' %}" class="btn btn-glass px-3 py-2">
+        <i class="bi bi-calendar3 me-1"></i> View Schedules
+    </a>
+</div>
+
+<div class="card card-custom">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold"><i class="bi bi-clipboard-check text-primary me-2"></i>Training Sessions Roster</span>
+        <input type="text" id="tableSearchInput" class="form-control form-control-sm" style="width: 210px;" placeholder="Filter sessions...">
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 searchable-table">
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Session Title</th>
+                    <th>Team</th>
+                    <th>Venue</th>
+                    <th>Attendance Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sch in schedules %}
+                <tr>
+                    <td>
+                        <div class="fw-bold text-primary">{{ sch.date|date:"D, M d, Y" }}</div>
+                        <span class="small text-muted">{{ sch.start_time|time:"H:i" }} &ndash; {{ sch.end_time|time:"H:i" }}</span>
+                    </td>
+                    <td class="fw-semibold">{{ sch.title }}</td>
+                    <td><span class="badge bg-primary bg-opacity-10 text-primary">{{ sch.team.name }}</span></td>
+                    <td class="small">{{ sch.venue_or_ground }}</td>
+                    <td>
+                        {% if sch.attendees_count > 0 %}
+                            <span class="badge-soft badge-present"><i class="bi bi-check-circle me-1"></i> Marked ({{ sch.attendees_count }} Players)</span>
+                        {% else %}
+                            <span class="badge-soft badge-late"><i class="bi bi-clock me-1"></i> Pending Attendance</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'mark_attendance' sch.pk %}" class="btn btn-electric btn-sm px-3">
+                            <i class="bi bi-pencil-square me-1"></i> {% if sch.attendees_count > 0 %}Update{% else %}Mark{% endif %} Attendance
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="empty-row">
+                    <td colspan="6" class="text-center text-muted py-5">No training sessions found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

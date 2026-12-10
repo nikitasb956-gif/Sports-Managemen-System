@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+
+{% block title %}Coach Dashboard | Sports Management System{% endblock %}
+
+{% block dashboard_content %}
+<!-- Coach Header Banner -->
+<div class="page-header-banner d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 px-3 py-1 rounded-pill mb-2">
+            <i class="bi bi-whistle me-1"></i> Coach Portal
+        </span>
+        <h2 class="fw-bold text-white mb-1">Welcome, Coach {{ user.first_name|default:user.username }}</h2>
+        <p class="text-light opacity-75 small mb-0">
+            {{ profile.specialization_or_position|default:"Sports Coach" }} &bull; Manage assigned squads, practice schedules, attendance, and player evaluations.
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'schedule_create' %}" class="btn btn-electric btn-sm px-3 py-2">
+            <i class="bi bi-calendar-plus me-1"></i> New Practice Session
+        </a>
+        <a href="{% url 'performance_create' %}" class="btn btn-glass btn-sm px-3 py-2">
+            <i class="bi bi-star-fill me-1 text-warning"></i> Evaluate Player
+        </a>
+    </div>
+</div>
+
+<!-- Coach KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card p-3 h-100">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold text-uppercase">Assigned Teams</span>
+                    <h3 class="fw-bold mb-0 mt-1 kpi-value counter-animate" data-target="{{ assigned_teams.count }}">{{ assigned_teams.count }}</h3>
+                </div>
+                <div class="stat-icon stat-icon-blue">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card p-3 h-100">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold text-uppercase">Squad Players</span>
+                    <h3 class="fw-bold mb-0 mt-1 kpi-value counter-animate" data-target="{{ assigned_players_count }}">{{ assigned_players_count }}</h3>
+                </div>
+                <div class="stat-icon stat-icon-green">
+                    <i class="bi bi-person-lines-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card p-3 h-100">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold text-uppercase">Sports Disciplines</span>
+                    <h3 class="fw-bold mb-0 mt-1 kpi-value counter-animate" data-target="{{ assigned_sports.count }}">{{ assigned_sports.count }}</h3>
+                </div>
+                <div class="stat-icon stat-icon-cyan">
+                    <i class="bi bi-dribbble"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card p-3 h-100">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold text-uppercase">Related Events</span>
+                    <h3 class="fw-bold mb-0 mt-1 kpi-value counter-animate" data-target="{{ coach_events.count }}">{{ coach_events.count }}</h3>
+                </div>
+                <div class="stat-icon stat-icon-amber">
+                    <i class="bi bi-calendar-event-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Assigned Teams & Relevant Sports Information -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card card-custom h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-bold"><i class="bi bi-flag-fill text-primary me-2"></i>Assigned Teams</span>
+                <a href="{% url 'teams_list' %}" class="btn btn-sm btn-outline-primary">All Teams</a>
+            </div>
+            <div class="p-3 d-grid gap-3">
+                {% for team in assigned_teams %}
+                <div class="p-3 rounded-3 bg-light border">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h5 class="fw-bold text-dark mb-1">{{ team.name }}</h5>
+                            <span class="badge bg-primary bg-opacity-10 text-primary">{{ team.sport.name }} &bull; {{ team.sport.get_category_type_display }}</span>
+                        </div>
+                        <span class="badge bg-dark">{{ team.memberships.count }} / {{ team.sport.max_team_members }} Players</span>
+                    </div>
+                    <p class="small text-muted mb-3">{{ team.description|default:"Active varsity squad." }}</p>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="small text-muted">Sport Limit: {{ team.sport.max_team_members }}</span>
+                        <a href="{% url 'team_detail' team.pk %}" class="btn btn-electric btn-sm px-3">
+                            Manage Roster <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-people fs-1 d-block mb-2"></i>
+                    <p class="mb-0">No teams assigned yet. Contact the Administrator.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Training Sessions & Attendance -->
+    <div class="col-lg-7">
+        <div class="card card-custom h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-bold"><i class="bi bi-calendar2-check text-success me-2"></i>Training Schedules & Attendance</span>
+                <a href="{% url 'schedules_list' %}" class="btn btn-sm btn-outline-primary">All Schedules</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Session & Team</th>
+                            <th>Venue & Time</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sch in upcoming_schedules %}
+                        <tr>
+                            <td class="fw-bold text-primary small">{{ sch.date|date:"M d, Y" }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ sch.title }}</div>
+                                <span class="badge bg-light text-dark border">{{ sch.team.name }}</span>
+                            </td>
+                            <td class="small">
+                                <div>{{ sch.start_time|time:"H:i" }} - {{ sch.end_time|time:"H:i" }}</div>
+                                <span class="text-muted">{{ sch.venue_or_ground }}</span>
+                            </td>
+                            <td>
+                                <span class="badge-soft {% if sch.status == 'COMPLETED' %}badge-completed{% elif sch.status == 'SCHEDULED' %}badge-scheduled{% else %}badge-cancelled{% endif %}">
+                                    {{ sch.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'mark_attendance' sch.pk %}" class="btn btn-electric btn-sm">
+                                    <i class="bi bi-clipboard-check me-1"></i> Attendance
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No training sessions found for your teams.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Assigned Players Roster + Sports Info + Events -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card card-custom h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-bold"><i class="bi bi-person-lines-fill text-primary me-2"></i>Assigned Players Roster</span>
+                <input type="text" class="form-control form-control-sm" style="width: 190px;" placeholder="Filter players..." data-table-filter="#coachPlayersTable">
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="coachPlayersTable">
+                    <thead>
+                        <tr>
+                            <th>Player</th>
+                            <th>Team</th>
+                            <th>Jersey / Position</th>
+                            <th class="text-end">Evaluate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in team_memberships %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="avatar-circle" style="width: 34px; height: 34px; font-size: 0.85rem;">
+                                        {% if m.player.profile_pic %}
+                                            <img src="{{ m.player.profile_pic.url }}" alt="{{ m.player.user.username }}">
+                                        {% else %}
+                                            {{ m.player.user.first_name|default:m.player.user.username|slice:":1"|upper }}
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold">
+                                            {{ m.player.user.get_full_name|default:m.player.user.username }}
+                                            {% if m.is_captain %}<span class="badge bg-warning text-dark ms-1">C</span>{% endif %}
+                                        </div>
+                                        <div class="small text-muted">{{ m.player.user.email }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge bg-primary bg-opacity-10 text-primary">{{ m.team.name }}</span></td>
+                            <td class="small">
+                                {% if m.jersey_number %}<span class="badge bg-dark me-1">#{{ m.jersey_number }}</span>{% endif %}
+                                {{ m.position|default:m.player.specialization_or_position|default:"Player" }}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'performance_create' %}?player={{ m.player.id }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-star me-1"></i> Rate
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr class="empty-row">
+                            <td colspan="4" class="text-center text-muted py-4">No players currently enrolled in your teams.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5 d-grid gap-4">
+        <!-- Sports Information -->
+        <div class="card card-custom">
+            <div class="card-header">
+                <span class="fw-bold"><i class="bi bi-dribbble text-info me-2"></i>Relevant Sports Information</span>
+            </div>
+            <div class="p-3 d-grid gap-2">
+                {% for sp in assigned_sports %}
+                <div class="p-3 rounded-3 bg-light border">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong class="text-dark">{{ sp.name }}</strong>
+                        <span class="badge bg-info text-dark">{{ sp.get_category_type_display }}</span>
+                    </div>
+                    <p class="small text-muted mb-1">{{ sp.description|truncatewords:18 }}</p>
+                    <div class="small text-primary fw-semibold">Standard Squad Size: {{ sp.max_team_members }} Players</div>
+                </div>
+                {% empty %}
+                <p class="text-muted small text-center py-2 mb-0">No sport categories linked to your teams yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Event Information -->
+        <div class="card card-custom">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-bold"><i class="bi bi-calendar-event-fill text-warning me-2"></i>Events & Competitions</span>
+                <a href="{% url 'events_list' %}" class="small text-primary text-decoration-none">All Events &rarr;</a>
+            </div>
+            <div class="p-3 d-grid gap-2">
+                {% for ev in coach_events %}
+                <div class="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                        <div class="fw-bold small">{{ ev.title }}</div>
+                        <div class="small text-muted"><i class="bi bi-geo-alt me-1 text-danger"></i>{{ ev.venue }} &bull; {{ ev.start_date|date:"M d, Y" }}</div>
+                    </div>
+                    <span class="badge {% if ev.status == 'UPCOMING' %}bg-primary{% elif ev.status == 'ONGOING' %}bg-success{% else %}bg-secondary{% endif %}">
+                        {{ ev.get_status_display }}
+                    </span>
+                </div>
+                {% empty %}
+                <p class="text-muted small text-center py-2 mb-0">No events scheduled for your sports.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

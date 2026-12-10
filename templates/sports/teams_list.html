@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Teams Management | Sports Management System{% endblock %}
+
+{% block dashboard_content %}
+<div class="page-header-banner d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 px-3 py-1 rounded-pill mb-2">
+            Squads & Rosters
+        </span>
+        <h2 class="fw-bold text-white mb-1">Teams & Squads</h2>
+        <p class="text-light opacity-75 small mb-0">Manage college sports squads, assigned head coaches, and roster memberships.</p>
+    </div>
+    {% if is_app_admin %}
+    <a href="{% url 'team_create' %}" class="btn btn-electric px-4 py-2">
+        <i class="bi bi-plus-circle me-1"></i> Create New Team
+    </a>
+    {% endif %}
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="card card-custom p-3 mb-4">
+    <form method="GET" class="row g-2 align-items-center">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" class="form-control" placeholder="Search team or coach name..." value="{{ query }}">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <select name="sport" class="form-select">
+                <option value="">All Sports</option>
+                {% for sp in sports %}
+                    <option value="{{ sp.id }}" {% if selected_sport == sp.id|stringformat:"s" %}selected{% endif %}>{{ sp.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-electric w-100">Filter</button>
+            {% if query or selected_sport %}
+                <a href="{% url 'teams_list' %}" class="btn btn-outline-secondary" title="Clear Filters"><i class="bi bi-x-lg"></i></a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- Teams Grid -->
+<div class="row g-4">
+    {% for team in teams %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card stat-card h-100 p-4 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <h4 class="fw-bold text-dark mb-0">{{ team.name }}</h4>
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">{{ team.sport.name }}</span>
+            </div>
+            <p class="text-muted small mb-4">{{ team.description|default:"College varsity competitive squad." }}</p>
+
+            <div class="p-3 bg-light rounded-3 border mb-4 small">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Head Coach</span>
+                    <strong class="text-dark">{{ team.coach.user.get_full_name|default:team.coach.user.username|default:"Not Assigned" }}</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Roster Size</span>
+                    <span class="badge bg-dark">{{ team.memberships.count }} Players</span>
+                </div>
+            </div>
+
+            <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
+                <a href="{% url 'team_detail' team.pk %}" class="btn btn-outline-primary btn-sm px-3">
+                    <i class="bi bi-people-fill me-1"></i> View Roster
+                </a>
+                {% if is_app_admin %}
+                <div class="d-flex gap-1">
+                    <a href="{% url 'team_update' team.pk %}" class="btn btn-icon btn-outline-primary" title="Edit Team">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="{% url 'team_delete' team.pk %}" class="btn btn-icon btn-outline-danger" title="Delete Team" data-confirm-delete data-item-name="{{ team.name }}">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card card-custom p-5 text-center text-muted">
+            <i class="bi bi-people fs-1 d-block mb-2"></i>
+            <p class="mb-0">No teams found matching your criteria.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

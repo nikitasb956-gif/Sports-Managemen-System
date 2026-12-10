@@ -1,0 +1,326 @@
+{% extends 'base.html' %}
+
+{% block title %}Home | Sports Management System{% endblock %}
+
+{% block content_layout %}
+<!-- Hero Section -->
+<section class="hero-sports">
+    <div class="container py-3 py-lg-4">
+        {% include 'messages.html' %}
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="hero-badge mb-3">
+                    <i class="bi bi-lightning-charge-fill"></i> Collegiate Sports-Tech Platform
+                </span>
+                <h1 class="hero-title mb-3">
+                    Manage Your Sports. <span class="text-gradient">Elevate Your Performance.</span>
+                </h1>
+                <p class="lead text-light opacity-75 mb-4" style="max-width: 600px;">
+                    A unified digital command center to organize sports disciplines, manage varsity squads, schedule training drills, prevent duplicate attendance, and track athlete performance metrics in real time.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard_redirect' %}" class="btn btn-electric btn-lg px-4 py-3">
+                            <i class="bi bi-grid-1x2-fill me-2"></i> Open My Dashboard
+                        </a>
+                        <a href="#sports-categories" class="btn btn-glass btn-lg px-4 py-3">
+                            <i class="bi bi-compass me-2"></i> Explore Sports
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-electric btn-lg px-4 py-3">
+                            <i class="bi bi-box-arrow-in-right me-2"></i> Portal Login
+                        </a>
+                        <a href="#sports-categories" class="btn btn-glass btn-lg px-4 py-3">
+                            <i class="bi bi-rocket-takeoff me-2"></i> Get Started
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Live Platform Snapshot Card -->
+            <div class="col-lg-5">
+                <div class="hero-stat-glass">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom border-secondary border-opacity-25">
+                        <div>
+                            <span class="text-info small fw-bold text-uppercase d-block">Live System Overview</span>
+                            <h5 class="text-white fw-bold mb-0">Active Athletic Ecosystem</h5>
+                        </div>
+                        <span class="badge bg-success bg-opacity-25 text-info border border-info border-opacity-25 px-3 py-2">
+                            <i class="bi bi-activity me-1"></i> Live DB
+                        </span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="p-3 rounded-3 bg-white bg-opacity-10">
+                                <div class="small text-light opacity-75">Active Sports</div>
+                                <div class="fs-2 fw-bold text-white kpi-value counter-animate" data-target="{{ stats.total_sports }}">{{ stats.total_sports }}</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-3 bg-white bg-opacity-10">
+                                <div class="small text-light opacity-75">Varsity Squads</div>
+                                <div class="fs-2 fw-bold text-info kpi-value counter-animate" data-target="{{ stats.total_teams }}">{{ stats.total_teams }}</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-3 bg-white bg-opacity-10">
+                                <div class="small text-light opacity-75">Enrolled Players</div>
+                                <div class="fs-2 fw-bold text-white kpi-value counter-animate" data-target="{{ stats.total_players }}">{{ stats.total_players }}</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-3 bg-white bg-opacity-10">
+                                <div class="small text-light opacity-75">Sports Events</div>
+                                <div class="fs-2 fw-bold text-warning kpi-value counter-animate" data-target="{{ stats.total_events }}">{{ stats.total_events }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Animated KPI Strip -->
+<section class="container hero-kpi-strip mb-5">
+    <div class="row g-3">
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Disciplines</span>
+                        <h2 class="fw-bold mb-0 mt-1 kpi-value counter-animate" data-target="{{ stats.total_sports }}">{{ stats.total_sports }}</h2>
+                    </div>
+                    <div class="stat-icon stat-icon-blue">
+                        <i class="bi bi-dribbble"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Teams</span>
+                        <h2 class="fw-bold mb-0 mt-1 kpi-value counter-animate" data-target="{{ stats.total_teams }}">{{ stats.total_teams }}</h2>
+                    </div>
+                    <div class="stat-icon stat-icon-cyan">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Coaches</span>
+                        <h2 class="fw-bold mb-0 mt-1 kpi-value counter-animate" data-target="{{ stats.total_coaches }}">{{ stats.total_coaches }}</h2>
+                    </div>
+                    <div class="stat-icon stat-icon-purple">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Athletes</span>
+                        <h2 class="fw-bold mb-0 mt-1 kpi-value counter-animate" data-target="{{ stats.total_players }}">{{ stats.total_players }}</h2>
+                    </div>
+                    <div class="stat-icon stat-icon-green">
+                        <i class="bi bi-person-lines-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Sports Categories Section with Image Cards -->
+<section id="sports-categories" class="container py-4 mb-5">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+        <div>
+            <span class="text-primary fw-bold text-uppercase small">Sports Disciplines</span>
+            <h2 class="fw-bold mb-1">Active Sports Categories</h2>
+            <p class="text-muted mb-0">Explore indoor and outdoor competitive divisions managed on the platform.</p>
+        </div>
+        <a href="{% url 'sports_list' %}" class="btn btn-outline-primary px-3">
+            View All Sports <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        {% for sport in featured_sports %}
+        <div class="col-md-6 col-lg-4">
+            <div class="sport-img-card h-100 d-flex flex-column">
+                <div class="sport-card-media">
+                    {% with sname=sport.name|lower %}
+                        {% if 'cricket' in sname %}
+                            <img src="https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=900&q=80" alt="{{ sport.name }}" onerror="this.style.display='none'">
+                        {% elif 'football' in sname or 'soccer' in sname %}
+                            <img src="https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=80" alt="{{ sport.name }}" onerror="this.style.display='none'">
+                        {% elif 'basket' in sname %}
+                            <img src="https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=900&q=80" alt="{{ sport.name }}" onerror="this.style.display='none'">
+                        {% elif 'badminton' in sname or 'tennis' in sname %}
+                            <img src="https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=900&q=80" alt="{{ sport.name }}" onerror="this.style.display='none'">
+                        {% elif 'athlet' in sname or 'track' in sname or 'run' in sname %}
+                            <img src="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=900&q=80" alt="{{ sport.name }}" onerror="this.style.display='none'">
+                        {% else %}
+                            <img src="https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=900&q=80" alt="{{ sport.name }}" onerror="this.style.display='none'">
+                        {% endif %}
+                    {% endwith %}
+                    <div class="sport-card-overlay">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge {% if sport.category_type == 'INDOOR' %}bg-info text-dark{% else %}bg-primary{% endif %} px-3 py-2 rounded-pill">
+                                {{ sport.get_category_type_display }}
+                            </span>
+                            <span class="badge bg-dark bg-opacity-75 px-2 py-1">
+                                <i class="bi bi-people me-1"></i>{{ sport.max_team_members }} Max
+                            </span>
+                        </div>
+                        <h4 class="text-white fw-bold mb-0">{{ sport.name }}</h4>
+                    </div>
+                </div>
+                <div class="p-4 d-flex flex-column flex-grow-1">
+                    <p class="text-muted small mb-4">{{ sport.description|default:"Collegiate competitive sports division with dedicated coaching and training sessions."|truncatewords:22 }}</p>
+                    <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
+                        <span class="small fw-semibold text-dark">
+                            <i class="bi bi-shield-check text-primary me-1"></i>{{ sport.team_total|default:0 }} Team{{ sport.team_total|pluralize }}
+                        </span>
+                        <a href="{% url 'teams_list' %}?sport={{ sport.id }}" class="btn btn-sm btn-outline-primary">
+                            Explore Squads <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card card-custom p-5 text-center text-muted">
+                <i class="bi bi-dribbble fs-1 text-primary mb-2"></i>
+                <p class="mb-0">No sports categories configured yet. Sign in as Administrator to add sports.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Platform Capabilities / Features Section -->
+<section id="features" class="py-5 bg-white border-top border-bottom">
+    <div class="container py-3">
+        <div class="text-center mx-auto mb-5" style="max-width: 680px;">
+            <span class="text-primary fw-bold text-uppercase small">Platform Capabilities</span>
+            <h2 class="fw-bold mt-1 mb-2">Built for Modern Sports Administration</h2>
+            <p class="text-muted mb-0">Everything administrators, coaches, and student-athletes need in one integrated workspace.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-custom p-4 h-100">
+                    <div class="stat-icon stat-icon-blue mb-3">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Role-Based Portals</h5>
+                    <p class="text-muted small mb-0">Dedicated secure dashboards for Administrators, Head Coaches, and Players with strict permission control.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-custom p-4 h-100">
+                    <div class="stat-icon stat-icon-cyan mb-3">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Squad & Roster Builder</h5>
+                    <p class="text-muted small mb-0">Assign head coaches to teams, manage player jersey numbers, designate captains, and organize sports categories.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-custom p-4 h-100">
+                    <div class="stat-icon stat-icon-green mb-3">
+                        <i class="bi bi-clipboard2-check-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Smart Attendance Engine</h5>
+                    <p class="text-muted small mb-0">Log training attendance with one-click presets and database-level constraints that prevent duplicate entries.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-custom p-4 h-100">
+                    <div class="stat-icon stat-icon-amber mb-3">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Performance Evaluations</h5>
+                    <p class="text-muted small mb-0">Score athletes across physical fitness, technical skill, and tactical sense with instant overall rating calculations.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-custom p-4 h-100">
+                    <div class="stat-icon stat-icon-purple mb-3">
+                        <i class="bi bi-calendar2-event-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Events & Tournaments</h5>
+                    <p class="text-muted small mb-0">Coordinate inter-collegiate tournaments, friendly matches, and selection trials with participating team rosters.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-custom p-4 h-100">
+                    <div class="stat-icon stat-icon-rose mb-3">
+                        <i class="bi bi-pie-chart-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Interactive Analytics</h5>
+                    <p class="text-muted small mb-0">Visual attendance breakdowns, squad size comparisons, and athlete leaderboards powered by live database data.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Latest Sports Events Section -->
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+        <div>
+            <span class="text-primary fw-bold text-uppercase small">Competitions & Meets</span>
+            <h2 class="fw-bold mb-1">Latest Sports Events</h2>
+            <p class="text-muted mb-0">Follow recent and upcoming tournaments, championships, and selection trials.</p>
+        </div>
+        <a href="{% url 'events_list' %}" class="btn btn-outline-primary px-3">
+            All Events <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        {% for event in upcoming_events %}
+        <div class="col-md-6">
+            <div class="card card-custom p-4 h-100">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                        <span class="badge bg-primary bg-opacity-10 text-primary mb-2 px-3 py-1 rounded-pill fw-semibold">
+                            {{ event.sport.name }}
+                        </span>
+                        <h5 class="fw-bold mb-0">{{ event.title }}</h5>
+                    </div>
+                    <span class="badge {% if event.status == 'UPCOMING' %}bg-primary{% elif event.status == 'ONGOING' %}bg-success{% elif event.status == 'COMPLETED' %}bg-secondary{% else %}bg-danger{% endif %} px-3 py-2 rounded-pill">
+                        {{ event.get_status_display }}
+                    </span>
+                </div>
+                <p class="text-muted small mb-3">{{ event.description|default:"Official collegiate sports competition."|truncatewords:20 }}</p>
+                <div class="mt-auto pt-3 border-top d-flex flex-wrap justify-content-between gap-2 small text-muted">
+                    <span><i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ event.venue }}</span>
+                    <span><i class="bi bi-calendar3 text-primary me-1"></i>{{ event.start_date|date:"M d, Y" }} &ndash; {{ event.end_date|date:"M d, Y" }}</span>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card card-custom p-5 text-center text-muted">
+                <i class="bi bi-calendar-x fs-1 text-secondary mb-2"></i>
+                <p class="mb-0">No sports events recorded yet.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% include 'footer.html' %}
+{% endblock %}
