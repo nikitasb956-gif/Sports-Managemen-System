@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Sports Club Management System
 **MCA Minor Project**  
 **Technology Stack:** Python, Django 4.2+, MySQL, HTML5, CSS3, Bootstrap 5, JavaScript, Chart.js
@@ -173,11 +174,11 @@ Open your browser and navigate to: **http://127.0.0.1:8000/**
 
 | Role | Username | Password | Access Capabilities |
 | :--- | :--- | :--- | :--- |
-| **Administrator** | `admin` | `admin123` | Full system access, all CRUD modules, analytics |
-| **Head Coach** | `coach_john` | `coach123` | Manage Football squad, training, attendance, rating |
-| **Cricket Coach** | `coach_sharma` | `coach123` | Manage Royal Strikers squad & net practices |
-| **Student Athlete** | `player_leo` | `player123` | Football striker, personal schedule & attendance |
-| **Student Athlete** | `player_rohit`| `player123` | Cricket captain, view performance ratings |
+| **Administrator** | `` | `` | Full system access, all CRUD modules, analytics |
+| **Head Coach** | `` | `` | Manage Football squad, training, attendance, rating |
+| **Cricket Coach** | `` | `` | Manage Royal Strikers squad & net practices |
+| **Student Athlete** | `` | `` | Football striker, personal schedule & attendance |
+| **Student Athlete** | ``| `` | Cricket captain, view performance ratings |
 
 ---
 
@@ -191,3 +192,6 @@ Open your browser and navigate to: **http://127.0.0.1:8000/**
    Coaches assess Physical Fitness, Technical Skill, and Tactical Sense on a 0-10 scale. The overall rating is dynamically calculated client-side in JavaScript and validated by Django models.
 4. **Visual Analytics:**  
    Integrated Chart.js on the Reports page rendering an attendance breakdown doughnut chart and team squad bar charts.
+=======
+# Sports-Managemen-System
+>>>>>>> 7bf0c219ca7486a50a0c83ffc8686e8a6c5149fc
